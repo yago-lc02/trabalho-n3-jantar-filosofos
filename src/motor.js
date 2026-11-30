@@ -12,6 +12,7 @@ function criarFilosofos(n) {
     garfoDir:  (i + 1) % n,
     garfos:    [],
     refeicoes: 0,
+    temToken:  false,
     fundo:     PALETA[i].fundo,
     borda:     PALETA[i].borda,
     texto:     PALETA[i].texto,
@@ -175,7 +176,6 @@ export class Motor {
   }
 
   _passoComSemaforo() {
-    const max = this.estado.qtdFilosofos - 1;
     for (const f of this.estado.filosofos) {
       if (f.estado === 'PENSANDO') {
         if (Math.random() < 0.5) {
@@ -184,13 +184,16 @@ export class Motor {
         }
       } else if (f.estado === 'COM_FOME') {
         if (f.garfos.length === 0) {
-          if (this.tokens > 0) {
+          // acquire(): pega a permissão uma única vez e a mantém até terminar de comer
+          if (!f.temToken && this.tokens > 0) {
             this.tokens -= 1;
-            if (this.estado.garfos[f.garfoEsq].dono === null) {
-              this.estado.garfos[f.garfoEsq].dono = f.id;
-              f.garfos.push(f.garfoEsq);
-              this._log('GARFO', `O ${f.nome} obteve permissão do semáforo e pegou o Garfo ${f.garfoEsq}.`);
-            }
+            f.temToken = true;
+            this._log('INFO', `O ${f.nome} obteve permissão do semáforo (${this.tokens} restante(s)).`);
+          }
+          if (f.temToken && this.estado.garfos[f.garfoEsq].dono === null) {
+            this.estado.garfos[f.garfoEsq].dono = f.id;
+            f.garfos.push(f.garfoEsq);
+            this._log('GARFO', `O ${f.nome} pegou o Garfo ${f.garfoEsq} (esquerdo).`);
           }
         } else if (!f.garfos.includes(f.garfoDir)) {
           if (this.estado.garfos[f.garfoDir].dono === null) {
@@ -203,7 +206,9 @@ export class Motor {
       } else if (f.estado === 'COMENDO') {
         if (Math.random() < 0.6) {
           this._soltarGarfos(f);
-          this.tokens = Math.min(max, this.tokens + 1);
+          // release(): devolve a permissão ao semáforo
+          this.tokens += 1;
+          f.temToken = false;
           f.estado = 'PENSANDO';
           f.refeicoes += 1;
           this._log('INFO', `O ${f.nome} terminou e liberou o token do semáforo.`);
