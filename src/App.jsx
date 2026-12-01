@@ -1,101 +1,116 @@
 import { useEffect, useRef, useState } from 'react';
 import { Motor } from './motor';
+import { ESTADOS } from './tipos';
 import { Topo } from './componentes/Topo';
-import { Mesa } from './componentes/Mesa';
-import { Controles } from './componentes/Controles';
-import { BannerDeadlock } from './componentes/BannerDeadlock';
+import { Cena3D } from './componentes/Cena3D';
+import { BannerAlerta } from './componentes/BannerAlerta';
+import { CartoesFilosofos } from './componentes/CartoesFilosofos';
+import { BarraControles } from './componentes/BarraControles';
+import { PainelCodigo } from './componentes/PainelCodigo';
+import { PainelRecursos } from './componentes/PainelRecursos';
+import { PainelPasso } from './componentes/PainelPasso';
+import { PainelConceito } from './componentes/PainelConceito';
 import { ModalSobre } from './componentes/ModalSobre';
 import { ModalHistorico } from './componentes/ModalHistorico';
 
 export default function App() {
-  const motorRef             = useRef(null);
-  const [estado, setEstado]  = useState(null);
-  const [selId, setSelId]    = useState(0);
-  const [vel, setVel]        = useState(1);
-  const [sobre, setSobre]    = useState(false);
-  const [hist, setHist]      = useState(false);
+  const motorRef = useRef(null);
+  const [estado, setEstado] = useState(null);
+  const [selId, setSelId] = useState(0);
+  const [sobre, setSobre] = useState(false);
+  const [hist, setHist] = useState(false);
 
-  // Cria o motor uma única vez
   useEffect(() => {
-    const motor = new Motor((novoEstado) => setEstado(novoEstado));
+    const motor = new Motor(setEstado);
     motorRef.current = motor;
     setEstado(motor.obterEstado());
     return () => motor.pausar();
   }, []);
 
-  if (!estado) {
-    return (
-      <div className="h-screen bg-slate-50 flex items-center justify-center text-slate-700 text-sm">
-        Carregando...
-      </div>
-    );
-  }
+  // Atalhos de teclado: espaço (iniciar/pausar), → (passo a passo), R (recomeçar)
+  useEffect(() => {
+    const aoTeclar = (e) => {
+      const motor = motorRef.current;
+      if (!motor || e.target.closest('input, textarea') || sobre || hist) return;
+      if (e.code === 'Space') { e.preventDefault(); motor.estado.rodando ? motor.pausar() : motor.iniciar(); }
+      else if (e.code === 'ArrowRight' && !motor.estado.rodando) { e.preventDefault(); motor.avancar(); }
+      else if (e.key === 'r' || e.key === 'R') motor.reiniciar();
+    };
+    window.addEventListener('keydown', aoTeclar);
+    return () => window.removeEventListener('keydown', aoTeclar);
+  }, [sobre, hist]);
+
+  if (!estado) return <div className="carregando">Carregando…</div>;
 
   const motor = motorRef.current;
+  const sel = Math.min(selId, estado.filosofos.length - 1);
 
-  const alternarExecucao = () => estado.rodando ? motor.pausar() : motor.iniciar();
-
-  const mudarVelocidade = (v) => { setVel(v); motor.definirVelocidade(v); };
-
-  const resolverEIniciar = (modo) => { motor.definirModo(modo); motor.iniciar(); };
+  const ativarSolucao = (modo) => motor.definirModoEIniciar(modo);
 
   return (
-    <div className="h-screen bg-slate-50 text-slate-800 flex flex-col font-sans overflow-hidden">
+    <div className="app">
+      <Topo
+        modo={estado.modo}
+        aoMudarModo={(m) => motor.definirModo(m)}
+        aoAbrirSobre={() => setSobre(true)}
+        aoAbrirHistorico={() => setHist(true)}
+        qtdEventos={estado.eventos.length}
+      />
 
-      {/* Barra Superior */}
-      <Topo aoAbrirSobre={() => setSobre(true)} />
+      <main className="principal">
+        <div className="coluna-cena">
+          <section className="cena">
+            <Cena3D estado={estado} selecionado={sel} aoSelecionar={setSelId} />
 
-      {/* Conteúdo Principal */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-2 flex flex-col gap-2 overflow-hidden">
+            <div className="cena__topo">
+              <BannerAlerta
+                estado={estado}
+                aoAtivarSolucao={ativarSolucao}
+                aoReiniciar={() => motor.reiniciar()}
+                aoBackoff={(v) => motor.definirBackoff(v)}
+              />
+            </div>
 
-        {/* Banner de Deadlock */}
-        {estado.emDeadlock && (
-          <BannerDeadlock
-            qtdFilosofos={estado.qtdFilosofos}
-            aoAtivarSolucao={resolverEIniciar}
+            <div className="cena__status">
+              <span className={`ponto ${estado.rodando ? 'ponto--vivo' : ''}`} />
+              {estado.rodando ? 'Em execução' : 'Pausado'} · passo {estado.passo}
+            </div>
+
+            <ul className="legenda">
+              {Object.entries(ESTADOS).map(([k, v]) => (
+                <li key={k}><span style={{ background: v.cor }} />{v.rotulo}</li>
+              ))}
+              <li><span className="legenda__tracejado" />espera por</li>
+            </ul>
+
+            <p className="cena__dica">Arraste para girar · role para aproximar · clique num filósofo para segui-lo no código</p>
+          </section>
+
+          <CartoesFilosofos estado={estado} selecionado={sel} aoSelecionar={setSelId} />
+
+          <BarraControles
+            estado={estado}
+            velocidade={estado.velocidade}
+            aoIniciarPausar={() => (estado.rodando ? motor.pausar() : motor.iniciar())}
+            aoAvancar={() => motor.avancar()}
             aoReiniciar={() => motor.reiniciar()}
+            aoForcar={() => motor.forcarSincronia()}
+            aoVelocidade={(v) => { motor.definirVelocidade(v); setEstado(motor.obterEstado()); }}
+            aoQtd={(n) => motor.definirQtdFilosofos(n)}
+            aoBackoff={(v) => motor.definirBackoff(v)}
           />
-        )}
-
-        {/* Mesa dos Filósofos */}
-        <div className="bg-white border border-slate-300 rounded-lg p-3 shadow-sm flex flex-col flex-1 overflow-hidden">
-          <div className="flex items-center justify-between border-b border-slate-200 pb-1 mb-1 text-xs font-bold text-slate-700">
-            <span>Mesa dos Filósofos</span>
-            <span className="text-slate-500 font-normal">
-              {estado.rodando ? 'Status: Em Execução' : 'Status: Pausado'}
-            </span>
-          </div>
-          <div className="flex-1 flex items-center justify-center overflow-hidden">
-            <Mesa
-              filosofos={estado.filosofos}
-              garfos={estado.garfos}
-              selecionado={selId}
-              aoSelecionar={setSelId}
-            />
-          </div>
         </div>
 
-        {/* Controles */}
-        <Controles
-          rodando={estado.rodando}
-          modo={estado.modo}
-          velocidade={vel}
-          qtdFilosofos={estado.qtdFilosofos}
-          aoIniciarPausar={alternarExecucao}
-          aoAvancar={() => motor.avancar()}
-          aoReiniciar={() => motor.reiniciar()}
-          aoAbrirHistorico={() => setHist(true)}
-          aoMudarVelocidade={mudarVelocidade}
-          aoMudarModo={(m) => motor.definirModo(m)}
-          aoForcarDeadlock={() => motor.forcarDeadlock()}
-          aoMudarQtd={(n) => motor.definirQtdFilosofos(n)}
-        />
+        <aside className="coluna-paineis">
+          <PainelCodigo estado={estado} selecionado={sel} aoSelecionar={setSelId} />
+          <PainelPasso estado={estado} aoSelecionar={setSelId} />
+          <PainelRecursos estado={estado} />
+          <PainelConceito estado={estado} />
+        </aside>
       </main>
 
-      {/* Modais */}
       <ModalSobre aberto={sobre} aoFechar={() => setSobre(false)} />
       <ModalHistorico aberto={hist} aoFechar={() => setHist(false)} eventos={estado.eventos} />
     </div>
   );
 }
-

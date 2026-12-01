@@ -1,19 +1,37 @@
-export function Topo({ aoAbrirSobre }) {
+import { PROGRAMAS, ORDEM_MODOS } from '../programas';
+
+export function Topo({ modo, aoMudarModo, aoAbrirSobre, aoAbrirHistorico, qtdEventos }) {
   return (
-    <header className="w-full bg-white border-b border-slate-300">
-      <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="text-xl">🍝</span>
-          <h1 className="text-sm font-bold text-slate-900">O Jantar dos Filósofos</h1>
+    <header className="topo">
+      <div className="topo__marca">
+        <span className="topo__logo" aria-hidden>
+          <span /><span /><span />
+        </span>
+        <div>
+          <h1>O Jantar dos Filósofos</h1>
+          <p>Simulador de concorrência · ESW440</p>
         </div>
-        <button
-          onClick={aoAbrirSobre}
-          className="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded"
-        >
-          Sobre o Trabalho
+      </div>
+
+      <nav className="modos" aria-label="Modo de execução">
+        {ORDEM_MODOS.map((m, i) => (
+          <button key={m} type="button" onClick={() => aoMudarModo(m)}
+            className={`modo ${modo === m ? 'modo--ativo' : ''} modo--${m.toLowerCase()}`}>
+            <span className="modo__num">{i + 1}</span>
+            <span className="modo__txt">
+              <b>{PROGRAMAS[m].titulo}</b>
+              <small>{PROGRAMAS[m].subtitulo}</small>
+            </span>
+          </button>
+        ))}
+      </nav>
+
+      <div className="topo__acoes">
+        <button type="button" onClick={aoAbrirHistorico} className="btn">
+          Histórico <span className="contador">{qtdEventos}</span>
         </button>
+        <button type="button" onClick={aoAbrirSobre} className="btn">Sobre o Trabalho</button>
       </div>
     </header>
   );
 }
-

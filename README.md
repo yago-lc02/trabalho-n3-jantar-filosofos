@@ -12,12 +12,30 @@
 Software web simples e didático desenvolvido para demonstrar o problema clássico do **Jantar dos Filósofos** e sua solução utilizando conceitos de concorrência com **Semáforos** em **Java**.
 
 ### Como Funciona:
-1. **Modo 1: Sem Solução (Causa Deadlock)**
-   * Cada filósofo tenta pegar o garfo esquerdo e depois o garfo direito usando semáforos simples.
-   * Ao clicar no botão **"Forçar Deadlock"**, todos os 5 pegam o garfo esquerdo ao mesmo tempo, gerando o impasse fatal (Deadlock).
-2. **Modo 2: Com Solução (Semáforo de Controle)**
-   * Utiliza um semáforo contador inicializado com 4 (N-1) para limitar a quantidade de filósofos disputando garfos ao mesmo tempo.
-   * Evita a espera circular e garante que o sistema nunca trave.
+Cada filósofo é tratado como uma **thread** que executa, linha a linha, o programa Java do modo escolhido
+(`src/programas.js`). O motor (`src/motor.js`) é um pequeno interpretador: cada thread tem seu próprio
+contador de programa e, a cada passo do relógio, executa uma linha. A tela mostra tudo ao vivo:
+
+* **Cena 3D** (React Three Fiber): bonecos, garfos indo para a mão de quem os pega, linhas tracejadas de
+  "espera por" (grafo de espera) e fichas douradas do semáforo.
+* **Código em execução**: em qual linha cada thread está, com a explicação da linha.
+* **Neste passo**: o que cada thread fez no último tique (acquire, bloqueio, tryAcquire, release…).
+* **Recursos compartilhados**: dono de cada garfo, fila de bloqueados e contador do semáforo.
+* **Condições de Coffman ao vivo**: quais das 4 condições de deadlock estão valendo naquele instante.
+
+1. **Modo 1: Sem Solução (Deadlock)**
+   * Cada filósofo faz `garfo[esq].acquire()` e depois `garfo[dir].acquire()`.
+   * **"Forçar Deadlock"** deixa todos com fome no mesmo instante: todos pegam o esquerdo e travam no direito.
+     O motor encontra o ciclo no grafo de espera (A → B → C → D → E → A) e mostra o alerta.
+2. **Modo 2: Livelock**
+   * Para evitar o deadlock, quem não consegue o 2º garfo (`tryAcquire`) devolve o 1º e tenta de novo.
+   * **"Forçar Livelock"** sincroniza todos: eles pegam, falham e soltam juntos para sempre. Estão ativos, mas sem progresso.
+   * O **backoff aleatório** (`esperar(aleatorio(1, 4))`) tira os filósofos de sincronia e resolve o livelock.
+3. **Modo 3: Com Semáforo (Solução)**
+   * `Semaphore garcom = new Semaphore(N - 1)` limita quantos disputam garfos ao mesmo tempo.
+   * Com no máximo N-1 disputando N garfos, sempre sobra um: a espera circular é impossível.
+
+**Atalhos:** `espaço` inicia/pausa · `→` passo a passo · `R` recomeça.
 
 ---
 
