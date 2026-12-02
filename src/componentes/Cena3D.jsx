@@ -325,7 +325,7 @@ function Mesa({ L, filosofos, modo, semaforo }) {
               />
             </mesh>
           ))}
-          <Html center position={[0, 0.42, 0]} style={{ pointerEvents: 'none' }}>
+          <Html center position={[0, 0.42, 0]} zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
             <div className="sem-tag">
               garcom <b>{semaforo.permissoes}</b>/{semaforo.max}
             </div>

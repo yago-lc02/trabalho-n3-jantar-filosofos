@@ -143,6 +143,7 @@
 /* ─── Cena 3D ─────────────────────────────────────────────────────────── */
 .cena {
   position: relative; flex: 1; min-height: 300px; overflow: hidden;
+  isolation: isolate; /* etiquetas 3D nunca passam por cima dos modais */
   border-radius: 20px; border: 1px solid var(--borda);
   background: radial-gradient(120% 90% at 50% 30%, #fbfaf8 0%, #f1eee8 100%);
   box-shadow: var(--sombra);
