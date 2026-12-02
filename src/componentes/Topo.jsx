@@ -1,17 +1,9 @@
 import { PROGRAMAS, ORDEM_MODOS } from '../programas';
 
-export function Topo({ modo, aoMudarModo, aoAbrirSobre, aoAbrirHistorico, qtdEventos }) {
+export function Topo({ modo, aoMudarModo, aoAbrirHistorico, qtdEventos }) {
   return (
     <header className="topo">
-      <div className="topo__marca">
-        <span className="topo__logo" aria-hidden>
-          <span /><span /><span />
-        </span>
-        <div>
-          <h1>O Jantar dos Filósofos</h1>
-          <p>Simulador de concorrência · ESW440</p>
-        </div>
-      </div>
+      <h1 className="topo__titulo">O Jantar dos Filósofos</h1>
 
       <nav className="modos" aria-label="Modo de execução">
         {ORDEM_MODOS.map((m, i) => (
@@ -26,12 +18,9 @@ export function Topo({ modo, aoMudarModo, aoAbrirSobre, aoAbrirHistorico, qtdEve
         ))}
       </nav>
 
-      <div className="topo__acoes">
-        <button type="button" onClick={aoAbrirHistorico} className="btn">
-          Histórico <span className="contador">{qtdEventos}</span>
-        </button>
-        <button type="button" onClick={aoAbrirSobre} className="btn">Sobre o Trabalho</button>
-      </div>
+      <button type="button" onClick={aoAbrirHistorico} className="btn topo__historico">
+        Histórico <span className="contador">{qtdEventos}</span>
+      </button>
     </header>
   );
 }

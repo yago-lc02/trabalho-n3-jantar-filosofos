@@ -6,12 +6,9 @@ export function PainelPasso({ estado, aoSelecionar }) {
   const { passoAtual, passo, filosofos, stats } = estado;
 
   return (
-    <section className="card">
+    <section className="card card--passo">
       <header className="card__head">
-        <div>
-          <h2 className="card__title">Neste passo</h2>
-          <p className="card__sub">O que cada thread executou no último tique do relógio.</p>
-        </div>
+        <h2 className="card__title" title="O que cada thread executou no último tique do relógio.">Neste passo</h2>
         <span className="arquivo">passo {passo}</span>
       </header>
 
@@ -36,9 +33,9 @@ export function PainelPasso({ estado, aoSelecionar }) {
       </ul>
 
       <div className="stats">
-        <div><b>{stats.refeicoes}</b><span>refeições</span></div>
-        <div><b>{stats.bloqueios}</b><span>passos bloqueados</span></div>
-        <div><b>{stats.falhas}</b><span>tryAcquire falhos</span></div>
+        <span><b>{stats.refeicoes}</b> refeições</span>
+        <span><b>{stats.bloqueios}</b> passos bloqueados</span>
+        <span><b>{stats.falhas}</b> tryAcquire falhos</span>
       </div>
     </section>
   );

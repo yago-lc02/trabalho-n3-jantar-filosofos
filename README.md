@@ -20,8 +20,7 @@ contador de programa e, a cada passo do relógio, executa uma linha. A tela most
   "espera por" (grafo de espera) e fichas douradas do semáforo.
 * **Código em execução**: em qual linha cada thread está, com a explicação da linha.
 * **Neste passo**: o que cada thread fez no último tique (acquire, bloqueio, tryAcquire, release…).
-* **Recursos compartilhados**: dono de cada garfo, fila de bloqueados e contador do semáforo.
-* **Condições de Coffman ao vivo**: quais das 4 condições de deadlock estão valendo naquele instante.
+* **Cartões dos filósofos**: linha atual, garfos na mão e refeições de cada um (de 3 a 7 filósofos).
 
 1. **Modo 1: Sem Solução (Deadlock)**
    * Cada filósofo faz `garfo[esq].acquire()` e depois `garfo[dir].acquire()`.
@@ -30,7 +29,7 @@ contador de programa e, a cada passo do relógio, executa uma linha. A tela most
 2. **Modo 2: Livelock**
    * Para evitar o deadlock, quem não consegue o 2º garfo (`tryAcquire`) devolve o 1º e tenta de novo.
    * **"Forçar Livelock"** sincroniza todos: eles pegam, falham e soltam juntos para sempre. Estão ativos, mas sem progresso.
-   * O **backoff aleatório** (`esperar(aleatorio(1, 4))`) tira os filósofos de sincronia e resolve o livelock.
+   * Para sair do livelock, o alerta oferece **Ativar Solução (Semáforo)**.
 3. **Modo 3: Com Semáforo (Solução)**
    * `Semaphore garcom = new Semaphore(N - 1)` limita quantos disputam garfos ao mesmo tempo.
    * Com no máximo N-1 disputando N garfos, sempre sobra um: a espera circular é impossível.

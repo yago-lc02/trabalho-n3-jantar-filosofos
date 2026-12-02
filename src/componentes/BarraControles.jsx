@@ -1,5 +1,7 @@
 import { VELOCIDADES } from '../tipos';
 
+const QUANTIDADES = [3, 4, 5, 6, 7];
+
 const FORCAR = {
   SEM_SOLUCAO:  { rotulo: 'Forçar Deadlock', cls: 'btn--perigo', dica: 'Todos ficam com fome no mesmo instante' },
   LIVELOCK:     { rotulo: 'Forçar Livelock', cls: 'btn--roxo',   dica: 'Todos tentam, falham e soltam juntos' },
@@ -9,9 +11,9 @@ const FORCAR = {
 export function BarraControles({
   estado, velocidade,
   aoIniciarPausar, aoAvancar, aoReiniciar, aoForcar,
-  aoVelocidade, aoQtd, aoBackoff,
+  aoVelocidade, aoQtd,
 }) {
-  const { rodando, modo, qtdFilosofos, backoff, alerta } = estado;
+  const { rodando, modo, qtdFilosofos, alerta } = estado;
   const f = FORCAR[modo];
 
   return (
@@ -29,32 +31,33 @@ export function BarraControles({
         </button>
       </div>
 
-      <div className="controles__grupo">
-        <button type="button" onClick={aoForcar} className={`btn ${f.cls}`} title={f.dica}>
-          {f.rotulo}
-        </button>
-        {modo === 'LIVELOCK' && (
-          <label className="chave" title="Cada filósofo espera um tempo aleatório antes de tentar de novo">
-            <input type="checkbox" checked={backoff} onChange={(e) => aoBackoff(e.target.checked)} />
-            <span className="chave__trilho"><span className="chave__bola" /></span>
-            Backoff
-          </label>
-        )}
-      </div>
+      <button type="button" onClick={aoForcar} className={`btn ${f.cls}`} title={f.dica}>
+        {f.rotulo}
+      </button>
 
       <div className="controles__grupo controles__grupo--fim">
-        <label className="campo">
+        <div className="rotulado">
           <span>Filósofos</span>
-          <input type="number" min={3} max={9} value={qtdFilosofos} disabled={rodando}
-            onChange={(e) => { const v = parseInt(e.target.value, 10); if (!Number.isNaN(v)) aoQtd(v); }} />
-        </label>
-        <div className="segmentado" role="group" aria-label="Velocidade">
-          {VELOCIDADES.map((v) => (
-            <button key={v} type="button" onClick={() => aoVelocidade(v)}
-              className={velocidade === v ? 'ativo' : ''}>
-              {v === 1 ? '1x' : `${v.toFixed(2)}x`}
-            </button>
-          ))}
+          <div className="segmentado" role="group" aria-label="Quantidade de filósofos">
+            {QUANTIDADES.map((q) => (
+              <button key={q} type="button" onClick={() => aoQtd(q)}
+                className={qtdFilosofos === q ? 'ativo' : ''}
+                title={`Mesa com ${q} filósofos (recomeça a simulação)`}>
+                {q}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="rotulado">
+          <span>Velocidade</span>
+          <div className="segmentado" role="group" aria-label="Velocidade">
+            {VELOCIDADES.map((v) => (
+              <button key={v} type="button" onClick={() => aoVelocidade(v)}
+                className={velocidade === v ? 'ativo' : ''}>
+                {v === 1 ? '1x' : `${v.toFixed(2)}x`}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </div>

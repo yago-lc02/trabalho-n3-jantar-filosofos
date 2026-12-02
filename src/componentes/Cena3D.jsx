@@ -11,7 +11,7 @@ const PELE = '#f4ede4';
 const METAL = '#c3cad4';
 
 function layout(n) {
-  const raioFil = n > 7 ? 3.1 : 2.75;
+  const raioFil = n > 6 ? 2.95 : 2.75;
   return {
     raioFil,
     raioMesa: raioFil - 0.85,

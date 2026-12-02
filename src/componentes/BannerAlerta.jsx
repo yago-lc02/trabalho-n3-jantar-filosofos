@@ -1,4 +1,4 @@
-export function BannerAlerta({ estado, aoAtivarSolucao, aoReiniciar, aoBackoff }) {
+export function BannerAlerta({ estado, aoAtivarSolucao, aoReiniciar }) {
   const { alerta, ciclo, filosofos, falhasSemProgresso } = estado;
   if (!alerta) return null;
 
@@ -27,7 +27,7 @@ export function BannerAlerta({ estado, aoAtivarSolucao, aoReiniciar, aoBackoff }
         <p>{falhasSemProgresso} tentativas falharam e ninguém comeu. Todos estão ativos, pegando e soltando garfos, mas sem progresso.</p>
       </div>
       <div className="alerta__acoes">
-        <button type="button" className="btn" onClick={() => aoBackoff(true)}>Ativar backoff aleatório</button>
+        <button type="button" className="btn" onClick={aoReiniciar}>Recomeçar</button>
         <button type="button" className="btn btn--primario" onClick={() => aoAtivarSolucao('COM_SEMAFORO')}>
           Ativar Solução (Semáforo)
         </button>

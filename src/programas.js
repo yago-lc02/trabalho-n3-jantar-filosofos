@@ -50,9 +50,8 @@ export const PROGRAMAS = {
         explica: 'TENTA pegar o garfo da direita SEM bloquear. Se conseguir, sai do laço e vai comer. Se não, segue para a próxima linha.' },
       { cod: '    garfo[esq].release();', op: 'soltar', lado: 'esq', educado: true,
         explica: 'Não conseguiu o direito, então, "por educação", devolve o esquerdo. Isso evita o deadlock (quebra a condição de posse e espera).' },
-      { cod: '    esperar(1);', codBackoff: '    esperar(aleatorio(1, 4));', op: 'esperar', ir: 3,
-        explica: 'Espera um pouco e tenta de novo. Se TODOS esperam o MESMO tempo, repetem os mesmos passos juntos para sempre: LIVELOCK.',
-        explicaBackoff: 'Backoff aleatório: cada um espera um tempo diferente, os filósofos saem de sincronia e alguém consegue comer.' },
+      { cod: '    esperar(1);', op: 'esperar', ir: 3,
+        explica: 'Espera um pouco e tenta de novo. Se TODOS esperam o MESMO tempo, repetem os mesmos passos juntos para sempre: LIVELOCK.' },
       { cod: '  }' },
       { cod: '  comer();', op: 'comer',
         explica: 'Conseguiu os dois garfos: come.' },
@@ -94,12 +93,3 @@ export const PROGRAMAS = {
 };
 
 export const ORDEM_MODOS = ['SEM_SOLUCAO', 'LIVELOCK', 'COM_SEMAFORO'];
-
-/** Texto da linha, considerando o backoff aleatório no modo livelock */
-export function textoLinha(linha, backoff) {
-  return backoff && linha.codBackoff ? linha.codBackoff : linha.cod;
-}
-
-export function explicacaoLinha(linha, backoff) {
-  return backoff && linha.explicaBackoff ? linha.explicaBackoff : linha.explica;
-}

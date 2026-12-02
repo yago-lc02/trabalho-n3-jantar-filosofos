@@ -1,5 +1,5 @@
 import { ESTADOS } from '../tipos';
-import { PROGRAMAS, textoLinha, explicacaoLinha } from '../programas';
+import { PROGRAMAS } from '../programas';
 
 // Realce de sintaxe bem simples (palavras-chave, métodos, números, comentários)
 function realcar(texto) {
@@ -42,10 +42,7 @@ export function PainelCodigo({ estado, selecionado, aoSelecionar }) {
   return (
     <section className="card">
       <header className="card__head">
-        <div>
-          <h2 className="card__title">Código em execução</h2>
-          <p className="card__sub">Cada filósofo é uma thread. A bolinha mostra a linha onde ela está.</p>
-        </div>
+        <h2 className="card__title" title="Cada filósofo é uma thread. A bolinha mostra a linha onde ela está.">Código em execução</h2>
         <span className="arquivo">{prog.arquivo}</span>
       </header>
 
@@ -61,7 +58,7 @@ export function PainelCodigo({ estado, selecionado, aoSelecionar }) {
               style={ativa ? { '--cor': sel.cor } : undefined}
             >
               <span className={`codigo__num ${executadas.has(i) ? 'codigo__num--exec' : ''}`}>{i + 1}</span>
-              <code className="codigo__txt">{realcar(textoLinha(l, estado.backoff))}</code>
+              <code className="codigo__txt">{realcar(l.cod)}</code>
               <span className="codigo__threads">
                 {aqui.map((f) => (
                   <button
@@ -81,6 +78,22 @@ export function PainelCodigo({ estado, selecionado, aoSelecionar }) {
         })}
       </div>
 
+      {estado.modo === 'COM_SEMAFORO' && (
+        <div className="sem-linha">
+          <span className="mono">garcom = <b>{estado.semaforo.permissoes}</b>/{estado.semaforo.max}</span>
+          <span className="sem-linha__fichas">
+            {Array.from({ length: estado.semaforo.max }, (_, k) => (
+              <span key={k} className={k < estado.semaforo.permissoes ? 'livre' : ''} />
+            ))}
+          </span>
+          <span className="sem-linha__fila">
+            {estado.semaforo.fila.length
+              ? <>fila: <b>{estado.semaforo.fila.map((id) => estado.filosofos[id].letra).join(', ')}</b></>
+              : 'fila vazia'}
+          </span>
+        </div>
+      )}
+
       <div className="explica" style={{ '--cor': sel.cor }}>
         <div className="explica__topo">
           <span className="thread thread--sel" style={{ '--cor': sel.cor, '--estado': ESTADOS[sel.estado].cor }}>{sel.letra}</span>
@@ -89,8 +102,8 @@ export function PainelCodigo({ estado, selecionado, aoSelecionar }) {
           </span>
           <span className="pill" style={{ '--estado': ESTADOS[sel.estado].cor }}>{ESTADOS[sel.estado].rotulo}</span>
         </div>
-        <code className="explica__cod">{textoLinha(linhaSel, estado.backoff).trim()}</code>
-        <p className="explica__txt">{explicacaoLinha(linhaSel, estado.backoff)}</p>
+        <code className="explica__cod">{linhaSel.cod.trim()}</code>
+        <p className="explica__txt">{linhaSel.explica}</p>
         <p className="explica__sit">{detalheSituacao(sel, estado)}</p>
       </div>
     </section>

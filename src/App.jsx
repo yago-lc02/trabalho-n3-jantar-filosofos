@@ -7,17 +7,13 @@ import { BannerAlerta } from './componentes/BannerAlerta';
 import { CartoesFilosofos } from './componentes/CartoesFilosofos';
 import { BarraControles } from './componentes/BarraControles';
 import { PainelCodigo } from './componentes/PainelCodigo';
-import { PainelRecursos } from './componentes/PainelRecursos';
 import { PainelPasso } from './componentes/PainelPasso';
-import { PainelConceito } from './componentes/PainelConceito';
-import { ModalSobre } from './componentes/ModalSobre';
 import { ModalHistorico } from './componentes/ModalHistorico';
 
 export default function App() {
   const motorRef = useRef(null);
   const [estado, setEstado] = useState(null);
   const [selId, setSelId] = useState(0);
-  const [sobre, setSobre] = useState(false);
   const [hist, setHist] = useState(false);
 
   useEffect(() => {
@@ -31,14 +27,14 @@ export default function App() {
   useEffect(() => {
     const aoTeclar = (e) => {
       const motor = motorRef.current;
-      if (!motor || e.target.closest('input, textarea') || sobre || hist) return;
+      if (!motor || e.target.closest('input, textarea') || hist) return;
       if (e.code === 'Space') { e.preventDefault(); motor.estado.rodando ? motor.pausar() : motor.iniciar(); }
       else if (e.code === 'ArrowRight' && !motor.estado.rodando) { e.preventDefault(); motor.avancar(); }
       else if (e.key === 'r' || e.key === 'R') motor.reiniciar();
     };
     window.addEventListener('keydown', aoTeclar);
     return () => window.removeEventListener('keydown', aoTeclar);
-  }, [sobre, hist]);
+  }, [hist]);
 
   if (!estado) return <div className="carregando">Carregando…</div>;
 
@@ -52,7 +48,6 @@ export default function App() {
       <Topo
         modo={estado.modo}
         aoMudarModo={(m) => motor.definirModo(m)}
-        aoAbrirSobre={() => setSobre(true)}
         aoAbrirHistorico={() => setHist(true)}
         qtdEventos={estado.eventos.length}
       />
@@ -67,7 +62,6 @@ export default function App() {
                 estado={estado}
                 aoAtivarSolucao={ativarSolucao}
                 aoReiniciar={() => motor.reiniciar()}
-                aoBackoff={(v) => motor.definirBackoff(v)}
               />
             </div>
 
@@ -97,19 +91,15 @@ export default function App() {
             aoForcar={() => motor.forcarSincronia()}
             aoVelocidade={(v) => { motor.definirVelocidade(v); setEstado(motor.obterEstado()); }}
             aoQtd={(n) => motor.definirQtdFilosofos(n)}
-            aoBackoff={(v) => motor.definirBackoff(v)}
           />
         </div>
 
         <aside className="coluna-paineis">
           <PainelCodigo estado={estado} selecionado={sel} aoSelecionar={setSelId} />
           <PainelPasso estado={estado} aoSelecionar={setSelId} />
-          <PainelRecursos estado={estado} />
-          <PainelConceito estado={estado} />
         </aside>
       </main>
 
-      <ModalSobre aberto={sobre} aoFechar={() => setSobre(false)} />
       <ModalHistorico aberto={hist} aoFechar={() => setHist(false)} eventos={estado.eventos} />
     </div>
   );

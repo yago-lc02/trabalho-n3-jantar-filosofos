@@ -60,7 +60,6 @@ export class Motor {
     this.estado = {
       modo: 'SEM_SOLUCAO',
       qtdFilosofos: 5,
-      backoff: false,
       rodando: false,
     };
     this._montarMesa();
@@ -87,7 +86,6 @@ export class Motor {
   definirModo(modo) {
     this.pausar();
     this.estado.modo = modo;
-    this.estado.backoff = false;
     this._montarMesa();
     this._log('INFO', null, `Modo alterado para: ${PROGRAMAS[modo].titulo}.`);
     this._notificar();
@@ -99,19 +97,11 @@ export class Motor {
   }
 
   definirQtdFilosofos(n) {
-    const qtd = Math.max(3, Math.min(9, n));
+    const qtd = Math.max(3, Math.min(7, n));
     this.pausar();
     this.estado.qtdFilosofos = qtd;
     this._montarMesa();
     this._log('INFO', null, `Mesa reconfigurada com ${qtd} filósofos.`);
-    this._notificar();
-  }
-
-  definirBackoff(ativo) {
-    this.estado.backoff = ativo;
-    this._log(ativo ? 'SOLUCAO' : 'INFO', null, ativo
-      ? 'Backoff aleatório ATIVADO: cada filósofo agora espera um tempo diferente antes de tentar de novo.'
-      : 'Backoff aleatório desativado: todos esperam o mesmo tempo.');
     this._notificar();
   }
 
@@ -299,7 +289,7 @@ export class Motor {
     if (linha.op === 'pensar' || linha.op === 'comer') {
       f.timer = sortear(DURACAO[linha.op]);
     } else if (linha.op === 'esperar') {
-      f.timer = this.estado.backoff ? sortear([1, 4]) : 1;
+      f.timer = 1;
     }
     f.timerTotal = f.timer;
     if (linha.op === 'comer') {
